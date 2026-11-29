@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Edit
@@ -123,6 +124,7 @@ fun PdfViewerScreen(
     var searching by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var noMarks by remember { mutableStateOf(false) }
 
     val download = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri: Uri? ->
         val p = path ?: return@rememberLauncherForActivityResult
@@ -201,6 +203,14 @@ fun PdfViewerScreen(
                         MenuItem(Icons.Outlined.LockOpen, "Move to library") { moreMenu = false; vm.moveOutOfVault(dd) }
                     } else {
                         MenuItem(Icons.Outlined.SwapHoriz, "Convert") { moreMenu = false; onNavigate(Routes.convert(dd.id)) }
+                        MenuItem(Icons.Outlined.AutoAwesome, "Run smart actions") {
+                            moreMenu = false
+                            val hub = (context.applicationContext as com.papervault.scanner.PaperVaultApp).container.smart
+                            scope.launch {
+                                val found = withContext(Dispatchers.Default) { hub.detectInDocument(dd) }
+                                if (found.isEmpty()) noMarks = true else hub.start(dd.id, found)
+                            }
+                        }
                         MenuItem(Icons.Outlined.Build, "PDF tools") { moreMenu = false; onNavigate(Routes.detail(dd.id)) }
                         MenuItem(Icons.Outlined.Lock, "Move to Docs Vault") { moreMenu = false; onBack(); onNavigate(Routes.vault(moveDocId = dd.id)) }
                     }
@@ -216,6 +226,13 @@ fun PdfViewerScreen(
             scope.launch { pager.animateScrollToPage(page) }
         }
     }
+    if (noMarks) AlertDialog(
+        onDismissRequest = { noMarks = false },
+        title = { Text("No marked icons found") },
+        text = { Text("Fill in or cross out an icon at the bottom of the page, then scan it with the PaperVault camera so the page edges are detected. Check Settings → Smart page actions for your icon layout.") },
+        confirmButton = { TextButton(onClick = { noMarks = false }) { Text("OK") } },
+        dismissButton = { TextButton(onClick = { noMarks = false; onNavigate(Routes.SMART) }) { Text("Settings") } },
+    )
     if (renaming && d != null) RenameDialog(d.title, onDismiss = { renaming = false }) { vm.rename(d, it); renaming = false }
     if (deleting && d != null) ConfirmDeleteDialog(d.title, onDismiss = { deleting = false }) {
         deleting = false

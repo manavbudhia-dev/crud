@@ -3,6 +3,8 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Only used by Smart actions you set up: Todoist, Notion and email. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".PaperVaultApp"

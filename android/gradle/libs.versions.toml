@@ -20,6 +20,7 @@ robolectric = "4.14.1"
 camerax = "1.4.1"
 profileinstaller = "1.4.1"
 mlkitBarcode = "18.3.1"
+javamail = "1.6.8"
 mlkitTextRecScripts = "16.0.2"
 androidxTestCore = "1.6.1"
 
@@ -60,6 +61,8 @@ mlkit-text-devanagari = { group = "com.google.android.gms", name = "play-service
 mlkit-text-chinese = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition-chinese", version.ref = "mlkitTextRecScripts" }
 mlkit-text-japanese = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition-japanese", version.ref = "mlkitTextRecScripts" }
 mlkit-text-korean = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition-korean", version.ref = "mlkitTextRecScripts" }
+android-mail = { group = "com.sun.mail", name = "android-mail", version.ref = "javamail" }
+android-activation = { group = "com.sun.mail", name = "android-activation", version.ref = "javamail" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

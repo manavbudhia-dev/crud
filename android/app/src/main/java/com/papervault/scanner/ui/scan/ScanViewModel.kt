@@ -35,7 +35,12 @@ data class ScanPage(
     val mode: ScanMode = ScanMode.DOCUMENT,
 )
 
-class ScanViewModel(private val app: Application, private val repo: DocumentRepository, private val settings: SettingsRepository) : ViewModel() {
+class ScanViewModel(
+    private val app: Application,
+    private val repo: DocumentRepository,
+    private val settings: SettingsRepository,
+    private val smart: com.papervault.scanner.smart.SmartHub,
+) : ViewModel() {
     private val dir = File(app.cacheDir, "scan_session").apply { deleteRecursively(); mkdirs() }
 
     val pages = MutableStateFlow<List<ScanPage>>(emptyList())
@@ -100,10 +105,12 @@ class ScanViewModel(private val app: Application, private val repo: DocumentRepo
         if (list.isEmpty()) return
         viewModelScope.launch {
             busy.value = true
+            val smartActions = java.util.Collections.synchronizedSet(HashSet<com.papervault.scanner.smart.SmartAction>())
             try {
                 val outs = withContext(Dispatchers.Default) {
                     var n = 0
                     var currentHint: PageEncoding? = null
+                    val smartEnabled = smart.settings.config.value.autoRun
                     val hints = ArrayList<PageEncoding?>()
                     // Intermediate pages are near-lossless; the compression engine does the real encoding.
                     fun save(b: Bitmap) = ScanProcessing.saveJpeg(b, File(dir, "out_${n++}.jpg"), 95).also { b.recycle(); hints += currentHint }.toUri()
@@ -115,6 +122,8 @@ class ScanViewModel(private val app: Application, private val repo: DocumentRepo
                         val warped = ScanProcessing.warp(src, p.quad).also { src.recycle() }
                         val rotated = ScanProcessing.rotate(warped, p.rotation).also { if (it != warped) warped.recycle() }
                         val clean = ScanProcessing.process(rotated, p.filter, p.removeShadows).also { if (it != rotated) rotated.recycle() }
+                        // Smart page icons: look for marked boxes on document/book pages.
+                        if (smartEnabled && p.mode != ScanMode.ID_CARD) runCatching { smartActions += smart.detect(clean) }
                         currentHint = when {
                             p.mode == ScanMode.ID_CARD -> null
                             p.filter == ScanFilter.BW -> PageEncoding.BILEVEL
@@ -143,6 +152,7 @@ class ScanViewModel(private val app: Application, private val repo: DocumentRepo
                 // ID-card pages are already A4-shaped at true card size: FIT makes the PDF page exactly A4.
                 val id = repo.createFromImages(uris, pageSize = userSize, source = DocumentSource.SCAN, sizeFor = { i -> if (i in a4) PageSize.FIT else userSize }, hintFor = { i -> encodingHints.getOrNull(i) })
                 dir.deleteRecursively()
+                smart.start(id, smartActions.toSet())
                 _done.send(id)
             } catch (e: Exception) {
                 messages.send(e.message ?: "Could not create PDF")
@@ -162,6 +172,6 @@ class ScanViewModel(private val app: Application, private val repo: DocumentRepo
     override fun onCleared() { dir.deleteRecursively() }
 
     companion object {
-        val Factory = viewModelFactory { initializer { ScanViewModel(this[APPLICATION_KEY]!!, container.documents, container.settings) } }
+        val Factory = viewModelFactory { initializer { ScanViewModel(this[APPLICATION_KEY]!!, container.documents, container.settings, container.smart) } }
     }
 }

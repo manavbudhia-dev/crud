@@ -17,6 +17,7 @@ class AppContainer(app: Application) {
     val launches = LaunchRouter()
     val converter = Converter(app) { settings.settings.value.ocrScript }
     val backup = com.papervault.scanner.backup.BackupManager(app, documents, vault, settings)
+    val smart = com.papervault.scanner.smart.SmartHub(app, documents, vault, com.papervault.scanner.smart.SmartSettings(app), settings, converter)
 }
 
 class PaperVaultApp : Application() {

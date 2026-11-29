@@ -51,6 +51,8 @@ object Routes {
     const val IMPORT_PICKER = "pick"
     const val QR = "qr"
     const val BACKUP = "backup"
+    const val SMART = "smart"
+    const val SMART_CALIBRATE = "smart/calibrate"
     const val SETTINGS = "settings"
     fun vault(moveDocId: Long? = null) = "vault?move=${moveDocId ?: -1}"
     fun convert(id: Long, fmt: OutputFormat? = null) = "doc/$id/convert?fmt=${fmt?.name ?: ""}"
@@ -163,7 +165,18 @@ fun AppNavHost(nav: NavHostController = rememberNavController()) {
             )
         }
         composable(Routes.SETTINGS) {
-            SettingsScreen(onBack = back, onOpenVault = { nav.navigate(Routes.vault()) }, onOpenBackup = { nav.navigate(Routes.BACKUP) })
+            SettingsScreen(
+                onBack = back,
+                onOpenVault = { nav.navigate(Routes.vault()) },
+                onOpenBackup = { nav.navigate(Routes.BACKUP) },
+                onOpenSmart = { nav.navigate(Routes.SMART) },
+            )
+        }
+        composable(Routes.SMART) {
+            com.papervault.scanner.ui.smart.SmartActionsScreen(onBack = back, onCalibrate = { nav.navigate(Routes.SMART_CALIBRATE) })
+        }
+        composable(Routes.SMART_CALIBRATE) {
+            com.papervault.scanner.ui.smart.CalibrateScreen(onBack = back, onSaved = back)
         }
         composable(Routes.BACKUP) { com.papervault.scanner.ui.settings.BackupScreen(onBack = back, onOpenVault = { nav.navigate(Routes.vault()) }) }
         composable(
@@ -200,6 +213,11 @@ fun AppNavHost(nav: NavHostController = rememberNavController()) {
     }
     val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    com.papervault.scanner.ui.smart.SmartRunBanner(
+        onOpenDocument = openDoc,
+        onSetup = { nav.navigate(Routes.SMART) { launchSingleTop = true } },
+        modifier = Modifier.align(Alignment.TopCenter),
+    )
     com.papervault.scanner.ui.main.LaunchHandler(
         onRoute = navigate,
         onOpenDocument = openDoc,

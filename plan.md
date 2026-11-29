@@ -85,7 +85,7 @@ still needs a hands-on pass on a real phone before release.
 - Folders, starred documents, filter chips, sort (recent / created / name / size)
 - Settings: theme (system/light/dark), photo-to-PDF page size (A4 / Letter / fit), privacy note
 - First-run onboarding; All tools hub
-- 51 unit tests (page ranges, OOXML writers, vault & backup crypto, PdfBox ops & forms, edge detector, shadow removal, compression engine, screenshots)
+- 65 unit tests (page ranges, OOXML writers, vault & backup crypto, PdfBox ops & forms, edge detector, shadow removal, compression engine, smart-page detection & integrations, screenshots)
 - R8 minified release build (9.4 MB) with keep rules; optional signing via `keystore.properties`
 
 ### Phase 8 — Design refresh & smoothness ✅
@@ -118,6 +118,20 @@ still needs a hands-on pass on a real phone before release.
 - Measured in tests: typed page 1.15 MB → 53 KB (Balanced, 1-bit, verified not blank/inverted);
   digital PDF with a 24 MB embedded image → 94 KB with text intact
 
+### Phase 11 — Smart page actions ✅
+- Mark (fill in / cross out) an icon in a row at the bottom of a page; scanning detects marked
+  icons by ink density in each box (vs. a calibrated blank-page baseline, or vs. the other icons)
+  and runs every marked action — several at once
+- Actions: **Email** (automatic SMTP send with Gmail App Password; one-tap email-app fallback),
+  **Todoist** (API v1 Quick Add, one task per bullet/line, `p1` when marked important),
+  **Important** (star; feeds priority/subject to the others), **Digital note** (ML Kit OCR →
+  title, headings, bullets, checkboxes, arrows → formatted PDF note), **Notion** (page under a
+  chosen parent, Notion-Version 2026-03-11, ≤100 blocks/≤2000 chars), **Move to vault**
+- Works with any notebook via **calibration** (photograph a blank page → auto-find icon boxes →
+  assign actions) or the printable **PaperVault smart page** template (original icons, no setup)
+- Live progress banner with Retry / Set up / Open; "Run smart actions" from the viewer
+- Tokens and SMTP password encrypted with the Android Keystore; INTERNET permission used only by these
+
 ## Known limitations
 
 - ML Kit scanner and OCR need Google Play services (not on e.g. recent Huawei devices).
@@ -127,6 +141,11 @@ still needs a hands-on pass on a real phone before release.
 - Backup to Drive is manual (via the system picker). Automatic scheduled Drive backup would need a
   Google Cloud OAuth client and the Drive API.
 - Live edge detection relies on the page being lighter than the surface behind it.
+- Smart actions read handwriting with ML Kit Text Recognition, which is tuned for print; neat
+  handwriting works, messy cursive may come out with errors. Icons must be marked clearly
+  (filled or crossed), and the whole page must be in frame so the icon row is flattened correctly.
+- Automatic email needs SMTP credentials (e.g. Gmail App Password); without them the app opens
+  your email app pre-filled. Actions run while the app is open; there is no offline queue yet.
 - PDF → Word/Excel extract text; complex layouts, tables and fonts are not reproduced exactly.
   "Exact look" mode keeps appearance but isn't editable.
 - Word → PDF keeps text, headings and line breaks; images and rich formatting are dropped.

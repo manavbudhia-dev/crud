@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Translate
@@ -68,7 +69,7 @@ import com.papervault.scanner.ui.theme.extra
 private enum class SettingsDialog { PROFILE, THEME, LANGUAGE, PAGE_SIZE, PREMIUM, ABOUT, OCR, COMPRESSION }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenVault: () -> Unit, onOpenBackup: () -> Unit = {}) {
+fun SettingsScreen(onBack: () -> Unit, onOpenVault: () -> Unit, onOpenBackup: () -> Unit = {}, onOpenSmart: () -> Unit = {}) {
     val repo = (LocalContext.current.applicationContext as PaperVaultApp).container.settings
     val s by repo.settings.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
@@ -135,6 +136,11 @@ fun SettingsScreen(onBack: () -> Unit, onOpenVault: () -> Unit, onOpenBackup: ()
             SettingRow(Icons.Outlined.Translate, "Text recognition language", s.ocrScript.label) { dialog = SettingsDialog.OCR }
         }
 
+        GroupTitle("Automation")
+        SoftCard(Modifier.padding(horizontal = 18.dp).fillMaxWidth(), radius = 18.dp) {
+            SettingRow(Icons.Outlined.AutoAwesome, "Smart page actions", "Email · Todoist · Notion", onOpenSmart)
+        }
+
         GroupTitle("Security")
         SoftCard(Modifier.padding(horizontal = 18.dp).fillMaxWidth(), radius = 18.dp) {
             SettingRow(Icons.Outlined.Lock, "Docs Vault", "Password & fingerprint", onOpenVault)
@@ -172,7 +178,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenVault: () -> Unit, onOpenBackup: ()
         SettingsDialog.PREMIUM -> InfoDialog("PaperVault Premium", "All features are currently free on this device. Premium plans aren't available yet.") { dialog = null }
         SettingsDialog.ABOUT -> InfoDialog(
             "About PaperVault",
-            "Version ${BuildConfig.VERSION_NAME}\n\nScanning, OCR, conversion and encryption all run on your device. Documents stay in the app's private storage and only leave it when you share them.",
+            "Version ${BuildConfig.VERSION_NAME}\n\nScanning, OCR, conversion and encryption all run on your device. Documents stay in the app's private storage and only leave it when you share them or when a Smart page action you set up sends them to your email, Todoist or Notion.",
         ) { dialog = null }
         null -> Unit
     }

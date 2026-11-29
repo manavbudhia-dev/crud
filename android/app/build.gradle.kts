@@ -60,6 +60,9 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+    packaging {
+        resources.excludes += setOf("META-INF/LICENSE.md", "META-INF/NOTICE.md", "META-INF/javamail.providers", "META-INF/mailcap")
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -103,6 +106,8 @@ dependencies {
     implementation(libs.mlkit.text.japanese)
     implementation(libs.mlkit.text.korean)
     implementation(libs.mlkit.barcode)
+    implementation(libs.android.mail)
+    implementation(libs.android.activation)
     implementation(libs.kotlinx.coroutines.play.services)
     debugImplementation(libs.androidx.ui.tooling)
     testImplementation(libs.junit)
